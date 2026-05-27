@@ -1,0 +1,30 @@
+services:
+  pipeline:
+    build: .
+    container_name: security-pipeline
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Optional: ngrok for exposing webhook endpoint publicly
+  # Uncomment and set NGROK_AUTHTOKEN in .env to use
+  #
+  # ngrok:
+  #   image: ngrok/ngrok:latest
+  #   container_name: devin-ngrok
+  #   command: http pipeline:8000
+  #   environment:
+  #     - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
+  #   ports:
+  #     - "4040:4040"
+  #   depends_on:
+  #     - pipeline
